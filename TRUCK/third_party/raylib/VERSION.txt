@@ -1,0 +1,4 @@
+raylib 6.2
+Official Windows MSVC prebuilt binaries (win64_msvc16 and win32_msvc16)
+Source: https://github.com/raysan5/raylib/releases/tag/6.2
+License: zlib (see LICENSE)

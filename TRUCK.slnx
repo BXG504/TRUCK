@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="TRUCK/TRUCK.vcxproj" Id="653f28b1-60e9-4c5d-8d5a-c3ea03594e14" />
+</Solution>
