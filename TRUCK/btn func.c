@@ -5,6 +5,8 @@
 #include<string.h>
 #include<stdbool.h>
 
+#define MAX_INPUT_CHARS 16
+
 #define MAXV 120
 #define MINV 60
 #define CAPACITY 1000
@@ -24,7 +26,7 @@ typedef int attribute;
 #define MASS 1
 
 typedef struct node{
-	char id[17];
+	char id[MAX_INPUT_CHARS + 1];
 	float m;
 	float limit;
 	category type;
@@ -34,6 +36,8 @@ typedef struct node{
 int len = 0;
 float load = 0;
 float speed = 120;
+
+/*--------------------list--------------------*/
 
 /* init list
 
@@ -100,7 +104,7 @@ void modify(node* head, char old_id, char new_id, float m, float limit, category
 	speed = min(speed, limit);
 	load = load - prev->next->m + m;
 
-	strcpy(prev->next->id, new_id);
+	strcpy_s(prev->next->id, (unsigned)sizeof(prev->next->id), new_id);
 	prev->next->m = m;
 	prev->next->limit = limit;
 	prev->next->type = type;
@@ -217,4 +221,6 @@ node* MergeSort(node* head, order how, attribute which) {
 	// merge
 	return Merge(left, right, how, which);
 }
+
+/*--------------------help--------------------*/
 
