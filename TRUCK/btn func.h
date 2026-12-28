@@ -4,6 +4,7 @@
 
 #define MAXV 120
 #define MINV 60
+#define CAPACITY 1000
 
 typedef int category;
 #define FRAGILE -1
@@ -19,6 +20,10 @@ typedef struct node {
 	category type;
 	struct node* next;
 }node;
+
+extern int len;
+extern float load;
+extern float speed;
 
 node* InitList();
 void PrintTruckStatus();

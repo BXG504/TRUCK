@@ -21,12 +21,12 @@
     <ClCompile Include="raygui.c">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="func.c">
+    <ClCompile Include="btn func.c">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="func.h">
+    <ClInclude Include="btn func.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>
