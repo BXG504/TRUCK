@@ -12,24 +12,25 @@
 #define CAPACITY 1000
 
 typedef int category;
-#define FRAGILE -1
-#define NORMAL 0
-#define PRECISION 1
+enum cate {
+	fargile,normal,precision
+};
 
 typedef int order;
-#define INCREASING 1
-#define DECLINING -1
+enum ord {
+	increasing,declining
+};
 
 typedef int attribute;
-#define CLASS -1
-#define LIMIT 0
-#define MASS 1
+enum {
+	cate,limit,mass
+};
 
 typedef struct node{
 	char id[MAX_INPUT_CHARS + 1];
 	float m;
 	float limit;
-	category type;
+	category cate;
 	struct node* next;
 }node;
 
@@ -59,7 +60,7 @@ void PrintGoodsInfo() {
 
 return the prev node before the target node,
 and correct the speed at the same time. */
-node* find(node* head, char id) {
+node* find(node* head, char* id) {
 	if (!head) { printf("ERROR : invalid headnode\n"); return; }
 	bool isfind = false;
 	node* prev = head;
@@ -78,40 +79,44 @@ node* find(node* head, char id) {
 /* insert
 
 insert after headnode */
-void insert(node* head,char dest,float m,float limit,category type) {
+void insert(node* head,char* id,char* C_m,char* C_limit,category cate) {
 	if (!head) { printf("ERROR : invalid headnode\n"); return; }
+	float F_m = CtoF(C_m);
+	float F_limit = CtoF(C_limit);
 
-	load += m;
-	speed = min(speed, limit);
+	load += F_m;
+	speed = min(speed, F_limit);
 	len++;
 
 	node* new = (node*)malloc(sizeof(node));
-	strcpy_s(new->id, (unsigned)sizeof(new->id), dest);
-	new->m = m;
-	new->limit = limit;
-	new->type = type;
+	strcpy_s(new->id, (unsigned)sizeof(new->id), id);
+	new->m = F_m;
+	new->limit = F_limit;
+	new->cate = cate;
 	new->next = head->next;
 	head->next = new;
 }
 
 /* modify */
-void modify(node* head, char old_id, char new_id, float m, float limit, category type) {
+void modify(node* head, char* old_id, char* new_id, char* C_m, char* C_limit, category cate) {
 	if (!head) { printf("ERROR : invalid headnode\n"); return; }
-	
+	float F_m = CtoF(C_m);
+	float F_limit = CtoF(C_limit);
+
 	node* prev = find(head, old_id);
 	if (!prev)return;
 	
-	speed = min(speed, limit);
-	load = load - prev->next->m + m;
+	speed = min(speed, F_limit);
+	load = load - prev->next->m + F_m;
 
 	strcpy_s(prev->next->id, (unsigned)sizeof(prev->next->id), new_id);
-	prev->next->m = m;
-	prev->next->limit = limit;
-	prev->next->type = type;
+	prev->next->m = F_m;
+	prev->next->limit = F_limit;
+	prev->next->cate = cate;
 }
 
 /* delete */
-void del(node* head, char id) {
+void del(node* head, char* id) {
 	if (!head) { printf("ERROR : invalid headnode\n"); return; }
 	
 	node* prev = find(head, id);
@@ -130,10 +135,10 @@ mergesort,opt order and attribute */
 node* Merge(node* a, node* b, order how, attribute which) {
 	if (!a) return b;
 	if (!b) return a;
-	// ByClass
-	if (which == CLASS) { 
-		if (how == INCREASING) {
-			if (a->type <= b->type) {
+	// by class
+	if (which == cate) { 
+		if (how == increasing) {
+			if (a->cate <= b->cate) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
 			}
@@ -142,8 +147,8 @@ node* Merge(node* a, node* b, order how, attribute which) {
 				return b;
 			}
 		}
-		else if (how == DECLINING) {
-			if (a->type >= b->type) {
+		else if (how == declining) {
+			if (a->cate >= b->cate) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
 			}
@@ -153,9 +158,9 @@ node* Merge(node* a, node* b, order how, attribute which) {
 			}
 		}
 	}
-	// ByLimit
-	if (which == LIMIT) { 
-		if (how == INCREASING) {
+	// by limit
+	if (which == limit) { 
+		if (how == increasing) {
 			if (a->limit <= b->limit) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
@@ -165,7 +170,7 @@ node* Merge(node* a, node* b, order how, attribute which) {
 				return b;
 			}
 		}
-		else if (how == DECLINING) {
+		else if (how == declining) {
 			if (a->limit >= b->limit) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
@@ -176,9 +181,9 @@ node* Merge(node* a, node* b, order how, attribute which) {
 			}
 		}
 	}
-	// ByMass
-	if (which == MASS) { 
-		if (how == INCREASING) {
+	// by mass
+	if (which == mass) { 
+		if (how == increasing) {
 			if (a->m <= b->m) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
@@ -188,7 +193,7 @@ node* Merge(node* a, node* b, order how, attribute which) {
 				return b;
 			}
 		}
-		else if (how == DECLINING) {
+		else if (how == declining) {
 			if (a->m >= b->m) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
@@ -223,4 +228,8 @@ node* MergeSort(node* head, order how, attribute which) {
 }
 
 /*--------------------help--------------------*/
-
+float CtoF(char* buf){
+	float f;
+	memcpy(&f, buf, sizeof(float));
+	return f;
+}

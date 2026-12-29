@@ -9,18 +9,20 @@
 #define CAPACITY 1000
 
 typedef int category;
-#define FRAGILE -1
-#define NORMAL 0
-#define PRECISION 1
+enum cate {
+	fargile, normal, precision
+};
 
 typedef int order;
-#define INCREASING 1
-#define DECLINING -1
+enum ord {
+	increasing, declining
+};
 
 typedef int attribute;
-#define CLASS -1
-#define LIMIT 0
-#define MASS 1
+enum {
+	cate, limit, mass
+};
+
 typedef struct node {
 
 	char id[MAX_INPUT_CHARS+1];
@@ -36,10 +38,10 @@ extern float speed;
 
 node* InitList();
 void PrintGoodsInfo();
-node* find(node* head, char id);
-void insert(node* head, char dest, float m, float limit, category type);
-void modify(node* head, char old_id, char new_id, float m, float limit, category type);
-void del(node* head, char id);
+node* find(node* head, char* id);
+void insert(node* head, char* id, char* C_m, char* C_limit, category cate);
+void modify(node* head, char* old_id, char* new_id, char* C_m, char* C_limit, category cate);
+void del(node* head, char* id);
 node* Merge(node* a, node* b, order how, attribute which);
 node* MergeSort(node* head, order how, attribute which);
 
