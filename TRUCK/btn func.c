@@ -51,11 +51,6 @@ node* InitList() {
 	return headnode;
 }
 
-/* print goods' information */
-void PrintGoodsInfo() {
-
-}
-
 /* find
 
 return the prev node before the target node,
@@ -74,6 +69,14 @@ node* find(node* head, char* id) {
 	}
 	if (!isfind) { printf("nonexistence");return NULL; }
 	return prev;
+}
+
+/* get */
+node* get(node* head, int idx) {
+	if (!head) { printf("ERROR : invalid headnode\n"); return; }
+	node* curr = head->next;
+	for (int i = 1; head && i < idx; i++) curr = curr->next;
+	return curr;
 }
 
 /* insert
@@ -204,7 +207,6 @@ node* Merge(node* a, node* b, order how, attribute which) {
 			}
 		}
 	}
-
 }
 
 node* MergeSort(node* head, order how, attribute which) {
@@ -233,3 +235,26 @@ float CtoF(char* buf){
 	memcpy(&f, buf, sizeof(float));
 	return f;
 }
+char* FtoC(float f) {
+	char buf[MAX_INPUT_CHARS + 1];
+	snprintf(buf, sizeof(buf), "%.2f", f);
+	return buf;
+}
+
+void BuildNodes(node* head,int times) { // use to debug
+	node* curr = head;
+	for (int i = 0;i < times;i++) {
+		node* new = (node*)malloc(sizeof(node));
+		strcpy_s(new->id,(unsigned)sizeof(new->id), "paper");
+		new->m = 15.00;
+		new->limit = 100.00;
+		new->cate = normal;
+		new->next = NULL;
+		curr->next = new;
+		curr = new;
+		len++;
+		speed = 100.00;
+		load += 15.00;
+	}
+}
+	

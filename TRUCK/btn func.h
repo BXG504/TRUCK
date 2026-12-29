@@ -37,12 +37,15 @@ extern float load;
 extern float speed;
 
 node* InitList();
-void PrintGoodsInfo();
 node* find(node* head, char* id);
+node* get(node* head, int idx);
 void insert(node* head, char* id, char* C_m, char* C_limit, category cate);
 void modify(node* head, char* old_id, char* new_id, char* C_m, char* C_limit, category cate);
 void del(node* head, char* id);
 node* Merge(node* a, node* b, order how, attribute which);
 node* MergeSort(node* head, order how, attribute which);
+
+char* FtoC(float f);
+void BuildNodes(node* head, int times);
 
 #endif
