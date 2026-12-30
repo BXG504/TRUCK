@@ -1,6 +1,6 @@
 #pragma once
-#ifndef CORE_H
-#define CORE_H
+#ifndef BRN_FUNC_H
+#define BTN_FUNC_H
 
 #define MAX_INPUT_CHARS 16
 
@@ -19,16 +19,15 @@ enum ord {
 };
 
 typedef int attribute;
-enum {
+enum att{
 	cate, limit, mass
 };
 
 typedef struct node {
-
 	char id[MAX_INPUT_CHARS+1];
 	float m;
 	float limit;
-	category type;
+	category cate;
 	struct node* next;
 }node;
 
@@ -36,16 +35,15 @@ extern int len;
 extern float load;
 extern float speed;
 
+char* f_to_s(float value);
+void BuildNodes(node* head, int times);
+
 node* InitList();
-node* find(node* head, char* id);
-node* get(node* head, int idx);
-void insert(node* head, char* id, char* C_m, char* C_limit, category cate);
-void modify(node* head, char* old_id, char* new_id, char* C_m, char* C_limit, category cate);
-void del(node* head, char* id);
+node* get_1(node* head, int idx);
+void insert(node* head, char* id, char* str_m, char* str_limit, category cate);
+void modify(node* head, int idx, char* new_id, char* str_m, char* str_limit, category cate);
+void del(node* head, int idx);
 node* Merge(node* a, node* b, order how, attribute which);
 node* MergeSort(node* head, order how, attribute which);
-
-char* FtoC(float f);
-void BuildNodes(node* head, int times);
 
 #endif

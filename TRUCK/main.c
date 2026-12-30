@@ -29,13 +29,15 @@ int main(void) {
 	char Mass_Text[MAX_INPUT_CHARS + 1] = "\0";
 	Rectangle Limit_Box = { 620, 193, 215, 45 };
 	char Limit_Text[MAX_INPUT_CHARS + 1] = "\0";
+
 	position WhereMouse = 0;
 	int LetterCount = 0;
-
 	int active = 0; // category part
-	int selected = -1; // scroll part
-	bool IsSelected = false; // scroll part
-	bool IsChanged = false; // scroll part
+
+	/* scroll */
+	int selected = -1;
+	bool IsSelected = false;
+	bool IsChanged = false;
 
 	while (!WindowShouldClose()) {
 		/* input */
@@ -90,7 +92,7 @@ int main(void) {
 		BeginDrawing();
 		DrawTextureEx(background, (Vector2) { 0, 0 }, 0, 1, WHITE);
 
-		/* btns drawing */
+		/* panel drawing */
 		GuiSetStyle(DEFAULT, TEXT_SIZE, 24);// size 24
 		GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x686868FF); // color black
 		GuiPanel((Rectangle) { 22, 30, 476, 278 }, "Truck's status"); // A
@@ -99,30 +101,35 @@ int main(void) {
 
 		/* print truck's status */
 		GuiSetStyle(DEFAULT, TEXT_SIZE, 36);// size 36
+
 		// mass
 		if (load <= CAPACITY/2.00) GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x008000FF); // color green
 		else if (load > CAPACITY / 2.00 && load <= CAPACITY) GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0xFFFF00FF); // color yellow
 		else GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0xFF0000FF); // color red
+
 		GuiLabel((Rectangle) { 36, 76, 220, 24 }, TextFormat("Load : %.2f", load)); // load info
 		if (load <= CAPACITY) GuiLabel((Rectangle) { 36, 127, 422, 24 }, TextFormat("Surplus : %.2f",CAPACITY - load)); // normal
 		else GuiLabel((Rectangle) { 36, 127, 422, 24 }, TextFormat("! ! ! OVERLOADED ! ! !")); // overload
+
 		// speed
 		if (speed <= MAXV && speed >= MINV) GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x008000FF); // color green
 		else GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0xFF0000FF); // color red
+
 		GuiLabel((Rectangle) { 36, 174, 220, 24 }, TextFormat("Speed : %.2f", speed)); // speed info
 		if (speed <= MAXV && speed >= MINV) GuiLabel((Rectangle) { 36, 222, 220, 24 }, TextFormat("Normal")); // normal
 		else if (speed < MINV) GuiLabel((Rectangle) { 36, 222, 422, 24 }, TextFormat("! ! ! TOO SLOW ! ! !")); // too slow
-		else GuiLabel((Rectangle) { 36, 222, 422, 24 }, TextFormat("! ! ! TOO FAST ! ! !"));
+
 		// len
 		GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x686868FF); // color blace
 		GuiLabel((Rectangle) { 36, 272, 220, 24 }, TextFormat("Nums : %d", len)); // len info
 
 		/* print goods' status */
 		if (selected != -1 && IsChanged) {
-			node* curr = get(head, selected);
+			node* curr = get_1(head, selected);
 			strcpy_s(Id_Text, (unsigned)sizeof(Id_Text), curr->id);
-			strcpy_s(Mass_Text, (unsigned)sizeof(Limit_Text), FtoC(curr->m));
-			strcpy_s(Limit_Text, (unsigned)sizeof(Limit_Text), FtoC(curr->limit));
+			strcpy_s(Mass_Text, (unsigned)sizeof(Limit_Text), f_to_s(curr->m));
+			strcpy_s(Limit_Text, (unsigned)sizeof(Limit_Text), f_to_s(curr->limit));
+			active = curr->cate;
 			IsChanged = false;
 		}
 
@@ -133,12 +140,14 @@ int main(void) {
 		DrawRectangleLines((int)Id_Box.x, (int)Id_Box.y, (int)Id_Box.width, (int)Id_Box.height,
 			WhereMouse == id_box ? RED : DARKGRAY);
 		DrawText(Id_Text, (int)Id_Box.x + 5, (int)Id_Box.y + 8, 30, MAROON);
+
 		// Mass_Box
 		GuiLabel((Rectangle) { (int)Mass_Box.x - 40, (int)Mass_Box.y, 48, 48 }, TextFormat("M"));
 		DrawRectangleRec(Mass_Box, LIGHTGRAY);
 		DrawRectangleLines((int)Mass_Box.x, (int)Mass_Box.y, (int)Mass_Box.width, (int)Mass_Box.height,
 			WhereMouse == mass_box ? RED : DARKGRAY);
 		DrawText(Mass_Text, (int)Mass_Box.x + 5, (int)Mass_Box.y + 8, 30, MAROON);
+
 		// Limit_Box
 		GuiLabel((Rectangle) { 540, (int)Limit_Box.y, 130, 48 }, TextFormat("Limit"));
 		DrawRectangleRec(Limit_Box, LIGHTGRAY);
@@ -146,8 +155,11 @@ int main(void) {
 			WhereMouse == limit_box ? RED : DARKGRAY);
 		DrawText(Limit_Text, (int)Limit_Box.x + 5, (int)Limit_Box.y + 8, 30, MAROON);
 
-		/* scroll window */
+		// category part
 		GuiSetStyle(DEFAULT, TEXT_SIZE, 24);// size 24
+		GuiToggleGroup((Rectangle) { 540, 250, 97, 42 }, "fraglie;normal;prec", &active); // category part
+
+		/* scroll window */
 		Vector2  scroll = { 0 };
 		Rectangle view = { 0 };
 		GuiScrollPanel((Rectangle){ 1026, 308, 272, 476 }, 
@@ -168,7 +180,6 @@ int main(void) {
 			if (GuiToggle(btn, n->id, &IsSelected)) { 
 				if (selected != i) {
 					selected = i;
-					printf("6");
 					IsChanged = true;
 				}
 			}
@@ -178,20 +189,21 @@ int main(void) {
 		/* list operations */
 		GuiSetStyle(DEFAULT, TEXT_SIZE, 24);// size 24
 		GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x686868FF); // color black
+
 		// btnB(add goods)
 		if (GuiButton((Rectangle) { 860, 73, 120, 62 }, "ADD")) {}
 		// btnC(del goods)
 		if (GuiButton((Rectangle) { 860, 153, 120, 62 }, "DEL")) {}
 		// btnD(modify goods)
-		if (GuiButton((Rectangle) { 860, 233, 120, 62 }, "MODIFY")) {}
+		if (GuiButton((Rectangle) { 860, 233, 120, 62 }, "MODIFY")) {
+			modify(head, selected, Id_Text, Mass_Text, Limit_Text, active);
+		}
 		// btnF(sort by m)
 		if (GuiButton((Rectangle) { 1048, 73, 228, 64 }, "SORT BY M")) {}
 		// btnG(sort by limit) 
 		if (GuiButton((Rectangle) { 1048, 153, 228, 62 }, "SORT BY LIMIT")) {}
 		// btnG(sort by calss)
 		if (GuiButton((Rectangle) { 1048, 233, 228, 62 }, "SORT BY CLALS")) {}
-
-		GuiToggleGroup((Rectangle) { 540, 250, 97, 42 }, "fraglie;normal;prec", & active);
 
 		EndDrawing();
 		if (IsKeyDown(KEY_ESCAPE))break;

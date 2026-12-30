@@ -1,9 +1,8 @@
-#include "raylib.h"
-#include "raygui.h"
 #include<stdio.h>
 #include<stdlib.h>
-#include<string.h>
 #include<stdbool.h>
+#include<errno.h>
+#include<string.h>
 
 #define MAX_INPUT_CHARS 16
 
@@ -22,7 +21,7 @@ enum ord {
 };
 
 typedef int attribute;
-enum {
+enum att {
 	cate,limit,mass
 };
 
@@ -36,7 +35,43 @@ typedef struct node{
 
 int len = 0;
 float load = 0;
-float speed = 120;
+float speed = MAXV;
+
+/*--------------------help--------------------*/
+float s_to_f(char* str) {
+	char* endptr = NULL;
+	errno = 0;
+	float value = strtof(str, &endptr);
+
+	if (endptr == str) { printf("empty str when s_to_f\n"); return -1; }
+	if (errno == ERANGE) { printf("invliad data when s_to_f\n"); return -1; }
+	if (*endptr != '\0') { printf("invalid str when s_to_f\n"); return -1; }
+	return value;
+}
+
+char* f_to_s(float value) {
+	char str[MAX_INPUT_CHARS + 1];
+	snprintf(str, sizeof(str), "%.2f", value);
+	return str;
+}
+
+void BuildNodes(node* head, int times) { // use to debug
+	node* curr = head;
+	for (int i = 0;i < times;i++) {
+		node* new = (node*)malloc(sizeof(node));
+		strcpy_s(new->id, (unsigned)sizeof(new->id), "defult");
+		new->m = 75.00;
+		new->limit = 105.00;
+		new->cate = normal;
+		new->next = NULL;
+		curr->next = new;
+		curr = new;
+
+		len++;
+		speed = min(speed,new->limit);
+		load += new->m;
+	}
+}
 
 /*--------------------list--------------------*/
 
@@ -46,83 +81,103 @@ the headnode is dummy,which does not store datas. */
 node* InitList() {
 	node* headnode = (node*)malloc(sizeof(node));
 	if (!headnode) { printf("WARNING : Failed to initialize\n");return NULL; }
-
 	headnode->next = NULL;
+	printf("initialize successfully\n");
 	return headnode;
 }
 
-/* find
+/* isexist */
+bool isexist(node* head, char* id) {
+	if (!head) { printf("ERROR : invalid headnode when isexist\n"); return; }
+	node* curr = head->next;
+	bool isfind = false;
+	while (curr && !isfind) {
+		if (strcmp(curr->id, id) == 0) isfind = true;
+		curr = curr->next;
+	}
+	return isfind;
+}
+
+/* get_1
+
+return the target node */
+node* get_1(node* head, int idx) {
+	if (!head) { printf("ERROR : invalid headnode when get_1\n"); return; }
+	node* curr = head->next;
+	for (int i = 1; curr && i < idx; i++) curr = curr->next;
+	return curr;
+}
+
+/* get_2
 
 return the prev node before the target node,
 and correct the speed at the same time. */
-node* find(node* head, char* id) {
-	if (!head) { printf("ERROR : invalid headnode\n"); return; }
-	bool isfind = false;
+node* get_2(node* head, int idx) {
+	if (!head) { printf("ERROR : invalid headnode when get_2\n"); return; }
 	node* prev = head;
 	node* curr = head->next;
-	speed = 120;
-	while (curr) {
-		if (strcmp(prev->next->id, id) == 0) isfind = true;
-		if (strcmp(prev->next->id, id) != 0) speed = min(speed, curr->limit);
-		curr = curr->next;
-		if (!isfind) prev = prev->next;
+	int i = 1;
+	bool isfind = false;
+	speed = MAXV;
+	for (curr;curr;curr = curr->next,i++) {
+		if (i == idx)isfind = true;
+		if (i != idx)speed = min(speed, curr->limit);
+		if (!isfind)prev = prev->next;
 	}
-	if (!isfind) { printf("nonexistence");return NULL; }
+	if (!isfind) { printf("nonexistence when get_2,idx = %d\n",idx);return NULL; }
 	return prev;
-}
-
-/* get */
-node* get(node* head, int idx) {
-	if (!head) { printf("ERROR : invalid headnode\n"); return; }
-	node* curr = head->next;
-	for (int i = 1; head && i < idx; i++) curr = curr->next;
-	return curr;
 }
 
 /* insert
 
 insert after headnode */
-void insert(node* head,char* id,char* C_m,char* C_limit,category cate) {
-	if (!head) { printf("ERROR : invalid headnode\n"); return; }
-	float F_m = CtoF(C_m);
-	float F_limit = CtoF(C_limit);
+void insert(node* head,char* id,char* str_m,char* str_limit,category cate) {
+	if (!head) { printf("ERROR : invalid headnode when insert\n"); return; }
+	if (isexist(head, id)) { printf("id already exists when insert\n");return; }
+	float f_m = s_to_f(str_m);
+	float f_limit = s_to_f(str_limit);
 
-	load += F_m;
-	speed = min(speed, F_limit);
+	load += f_m;
+	speed = min(speed, f_limit);
 	len++;
 
 	node* new = (node*)malloc(sizeof(node));
 	strcpy_s(new->id, (unsigned)sizeof(new->id), id);
-	new->m = F_m;
-	new->limit = F_limit;
+	new->m = f_m;
+	new->limit = f_limit;
 	new->cate = cate;
 	new->next = head->next;
 	head->next = new;
+	printf("insert successfully\n");
 }
 
 /* modify */
-void modify(node* head, char* old_id, char* new_id, char* C_m, char* C_limit, category cate) {
-	if (!head) { printf("ERROR : invalid headnode\n"); return; }
-	float F_m = CtoF(C_m);
-	float F_limit = CtoF(C_limit);
+void modify(node* head, int idx, char* new_id, char* str_m, char* str_limit, category cate) {
+	if (!head) { printf("ERROR : invalid headnode when modify\n"); return; }
 
-	node* prev = find(head, old_id);
+	float f_m = s_to_f(str_m);
+	if (f_m == -1)return;
+	float f_limit = s_to_f(str_limit);
+	if (f_limit == -1)return;
+
+	node* prev = get_2(head, idx);
 	if (!prev)return;
 	
-	speed = min(speed, F_limit);
-	load = load - prev->next->m + F_m;
+	speed = min(speed, f_limit);
+	load = load - prev->next->m + f_m;
 
 	strcpy_s(prev->next->id, (unsigned)sizeof(prev->next->id), new_id);
-	prev->next->m = F_m;
-	prev->next->limit = F_limit;
+	prev->next->m = f_m;
+	prev->next->limit = f_limit;
 	prev->next->cate = cate;
+	printf("modify successfully\n");
 }
 
 /* delete */
-void del(node* head, char* id) {
-	if (!head) { printf("ERROR : invalid headnode\n"); return; }
+void del(node* head, int idx) {
+	if (!head) { printf("ERROR : invalid headnode when delete\n"); return; }
 	
-	node* prev = find(head, id);
+	node* prev = get_2(head, idx);
 	if (!prev)return;
 	
 	load -= prev->next->m;
@@ -130,6 +185,7 @@ void del(node* head, char* id) {
 
 	prev->next = prev->next->next;
 	free(prev->next);
+	printf("delete successfully\n");
 }
 
 /* sort 
@@ -227,34 +283,5 @@ node* MergeSort(node* head, order how, attribute which) {
 	node* right = MergeSort(mid, how, which);
 	// merge
 	return Merge(left, right, how, which);
+	printf("sort successfully\n");
 }
-
-/*--------------------help--------------------*/
-float CtoF(char* buf){
-	float f;
-	memcpy(&f, buf, sizeof(float));
-	return f;
-}
-char* FtoC(float f) {
-	char buf[MAX_INPUT_CHARS + 1];
-	snprintf(buf, sizeof(buf), "%.2f", f);
-	return buf;
-}
-
-void BuildNodes(node* head,int times) { // use to debug
-	node* curr = head;
-	for (int i = 0;i < times;i++) {
-		node* new = (node*)malloc(sizeof(node));
-		strcpy_s(new->id,(unsigned)sizeof(new->id), "paper");
-		new->m = 15.00;
-		new->limit = 100.00;
-		new->cate = normal;
-		new->next = NULL;
-		curr->next = new;
-		curr = new;
-		len++;
-		speed = 100.00;
-		load += 15.00;
-	}
-}
-	
