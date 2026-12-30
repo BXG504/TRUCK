@@ -12,6 +12,35 @@ enum pos {
 	id_box,mass_box,limit_box,other
 };
 
+/* input */
+Rectangle Id_Box = { 580, 73, 255, 45 };
+char Id_Text[MAX_INPUT_CHARS + 1] = "\0";
+Rectangle Mass_Box = { 580, 133, 255, 45 };
+char Mass_Text[MAX_INPUT_CHARS + 1] = "\0";
+Rectangle Limit_Box = { 620, 193, 215, 45 };
+char Limit_Text[MAX_INPUT_CHARS + 1] = "\0";
+
+position WhereMouse = 0;
+int LetterCount = 0;
+int active = -1; // category part
+
+/* scroll */
+int selected = -1;
+bool IsSelected = false;
+bool IsChanged = false;
+
+/* add func */
+int model = 0;
+
+void reset() {
+	IsSelected = false;
+	selected = -1;
+	strcpy_s(Id_Text, (unsigned)sizeof(Id_Text), "\0");
+	strcpy_s(Mass_Text, (unsigned)sizeof(Mass_Text), "\0");
+	strcpy_s(Limit_Text, (unsigned)sizeof(Mass_Text), "\0");
+	active = -1;
+}
+
 int main(void) {
 
 	node* head = InitList();
@@ -21,23 +50,6 @@ int main(void) {
 	InitWindow(image.width, image.height, "test");
 	Texture background = LoadTextureFromImage(image);
 	SetTargetFPS(60);
-
-	/* input */
-	Rectangle Id_Box = { 580, 73, 255, 45 };
-	char Id_Text[MAX_INPUT_CHARS + 1] = "\0";
-	Rectangle Mass_Box = { 580, 133, 255, 45 };
-	char Mass_Text[MAX_INPUT_CHARS + 1] = "\0";
-	Rectangle Limit_Box = { 620, 193, 215, 45 };
-	char Limit_Text[MAX_INPUT_CHARS + 1] = "\0";
-
-	position WhereMouse = 0;
-	int LetterCount = 0;
-	int active = -1; // category part
-
-	/* scroll */
-	int selected = -1;
-	bool IsSelected = false;
-	bool IsChanged = false;
 
 	while (!WindowShouldClose()) {
 		/* input */
@@ -192,27 +204,43 @@ int main(void) {
 		GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x686868FF); // color black
 
 		// btnB(add goods)
-		if (GuiButton((Rectangle) { 860, 73, 120, 62 }, "ADD")) {}
+		if (!model) {
+			if (GuiButton((Rectangle) { 860, 73, 120, 62 }, "ADD")) {
+				reset();
+				model++;
+			}
+		}
+		else {
+			if (GuiButton((Rectangle) { 860, 73, 120, 62 }, "ENSURE")) {
+				insert(head, Id_Text, Mass_Text, Limit_Text, active);
+				reset();
+				model--;
+			}
+		}
 		// btnC(del goods)
 		if (GuiButton((Rectangle) { 860, 153, 120, 62 }, "DEL")) {
 			del(head, selected);
-			IsSelected = false;
-			selected = -1;
-			strcpy_s(Id_Text, (unsigned)sizeof(Id_Text), "\0");
-			strcpy_s(Mass_Text, (unsigned)sizeof(Mass_Text), "\0");
-			strcpy_s(Limit_Text, (unsigned)sizeof(Mass_Text), "\0");
-			active = -1;
+			reset();
 		}
 		// btnD(modify goods)
 		if (GuiButton((Rectangle) { 860, 233, 120, 62 }, "MODIFY")) {
 			modify(head, selected, Id_Text, Mass_Text, Limit_Text, active);
 		}
 		// btnF(sort by m)
-		if (GuiButton((Rectangle) { 1048, 73, 228, 64 }, "SORT BY M")) {}
+		if (GuiButton((Rectangle) { 1048, 73, 228, 64 }, "SORT BY M")) {
+			
+			reset();
+		}
 		// btnG(sort by limit) 
-		if (GuiButton((Rectangle) { 1048, 153, 228, 62 }, "SORT BY LIMIT")) {}
+		if (GuiButton((Rectangle) { 1048, 153, 228, 62 }, "SORT BY LIMIT")) {
+		
+			reset();
+		}
 		// btnG(sort by calss)
-		if (GuiButton((Rectangle) { 1048, 233, 228, 62 }, "SORT BY CLALS")) {}
+		if (GuiButton((Rectangle) { 1048, 233, 228, 62 }, "SORT BY CLALS")) {
+		
+			reset();
+		}
 
 		EndDrawing();
 		if (IsKeyDown(KEY_ESCAPE))break;

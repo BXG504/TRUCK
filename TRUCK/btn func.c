@@ -134,8 +134,11 @@ insert after headnode */
 void insert(node* head,char* id,char* str_m,char* str_limit,category cate) {
 	if (!head) { printf("ERROR : invalid headnode when insert\n"); return; }
 	if (isexist(head, id)) { printf("id already exists when insert\n");return; }
+
 	float f_m = s_to_f(str_m);
+	if (f_m == -1)return;
 	float f_limit = s_to_f(str_limit);
+	if (f_limit == -1)return;
 
 	load += f_m;
 	speed = min(speed, f_limit);
