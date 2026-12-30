@@ -32,7 +32,7 @@ int main(void) {
 
 	position WhereMouse = 0;
 	int LetterCount = 0;
-	int active = 0; // category part
+	int active = -1; // category part
 
 	/* scroll */
 	int selected = -1;
@@ -180,6 +180,7 @@ int main(void) {
 			if (GuiToggle(btn, n->id, &IsSelected)) { 
 				if (selected != i) {
 					selected = i;
+					printf("selected = %d\n", selected);
 					IsChanged = true;
 				}
 			}
@@ -193,7 +194,15 @@ int main(void) {
 		// btnB(add goods)
 		if (GuiButton((Rectangle) { 860, 73, 120, 62 }, "ADD")) {}
 		// btnC(del goods)
-		if (GuiButton((Rectangle) { 860, 153, 120, 62 }, "DEL")) {}
+		if (GuiButton((Rectangle) { 860, 153, 120, 62 }, "DEL")) {
+			del(head, selected);
+			IsSelected = false;
+			selected = -1;
+			strcpy_s(Id_Text, (unsigned)sizeof(Id_Text), "\0");
+			strcpy_s(Mass_Text, (unsigned)sizeof(Mass_Text), "\0");
+			strcpy_s(Limit_Text, (unsigned)sizeof(Mass_Text), "\0");
+			active = -1;
+		}
 		// btnD(modify goods)
 		if (GuiButton((Rectangle) { 860, 233, 120, 62 }, "MODIFY")) {
 			modify(head, selected, Id_Text, Mass_Text, Limit_Text, active);

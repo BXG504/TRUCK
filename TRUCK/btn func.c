@@ -183,8 +183,9 @@ void del(node* head, int idx) {
 	load -= prev->next->m;
 	len--;
 
-	prev->next = prev->next->next;
-	free(prev->next);
+	node* target = prev->next;
+	prev->next = target->next;
+	free(target);
 	printf("delete successfully\n");
 }
 
