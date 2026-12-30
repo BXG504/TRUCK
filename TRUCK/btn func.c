@@ -22,7 +22,7 @@ enum ord {
 
 typedef int attribute;
 enum att {
-	cate,limit,mass
+	mass,limit,cate
 };
 
 typedef struct node{
@@ -198,10 +198,10 @@ mergesort,opt order and attribute */
 node* Merge(node* a, node* b, order how, attribute which) {
 	if (!a) return b;
 	if (!b) return a;
-	// by class
-	if (which == cate) { 
+	// by mass
+	if (which == mass) { 
 		if (how == increasing) {
-			if (a->cate <= b->cate) {
+			if (a->m <= b->m) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
 			}
@@ -211,7 +211,7 @@ node* Merge(node* a, node* b, order how, attribute which) {
 			}
 		}
 		else if (how == declining) {
-			if (a->cate >= b->cate) {
+			if (a->m >= b->m) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
 			}
@@ -245,9 +245,9 @@ node* Merge(node* a, node* b, order how, attribute which) {
 		}
 	}
 	// by mass
-	if (which == mass) { 
+	if (which == cate) { 
 		if (how == increasing) {
-			if (a->m <= b->m) {
+			if (a->cate <= b->cate) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
 			}
@@ -257,7 +257,7 @@ node* Merge(node* a, node* b, order how, attribute which) {
 			}
 		}
 		else if (how == declining) {
-			if (a->m >= b->m) {
+			if (a->cate >= b->cate) {
 				a->next = Merge(a->next, b, how, which);
 				return a;
 			}
@@ -270,11 +270,11 @@ node* Merge(node* a, node* b, order how, attribute which) {
 }
 
 node* MergeSort(node* head, order how, attribute which) {
-	if (!head || !head->next || !head->next->next) return;
-
+	if (!head) return NULL;
+	if (!head->next) return head;
 	// find the mid with two index
-	node* slow = head->next;
-	node* fast = head->next->next;
+	node* slow = head;
+	node* fast = head->next;
 	while (fast && fast->next) {
 		slow = slow->next;
 		fast = fast->next->next;
@@ -287,5 +287,4 @@ node* MergeSort(node* head, order how, attribute which) {
 	node* right = MergeSort(mid, how, which);
 	// merge
 	return Merge(left, right, how, which);
-	printf("sort successfully\n");
 }

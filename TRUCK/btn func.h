@@ -20,7 +20,7 @@ enum ord {
 
 typedef int attribute;
 enum att{
-	cate, limit, mass
+	mass, limit, cate
 };
 
 typedef struct node {
@@ -43,7 +43,6 @@ node* get_1(node* head, int idx);
 void insert(node* head, char* id, char* str_m, char* str_limit, category cate);
 void modify(node* head, int idx, char* new_id, char* str_m, char* str_limit, category cate);
 void del(node* head, int idx);
-node* Merge(node* a, node* b, order how, attribute which);
 node* MergeSort(node* head, order how, attribute which);
 
 #endif

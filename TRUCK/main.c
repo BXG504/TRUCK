@@ -29,8 +29,11 @@ int selected = -1;
 bool IsSelected = false;
 bool IsChanged = false;
 
-/* add func */
-int model = 0;
+/* mode */
+int add_model = 0; // add_model
+int MassSort_model = 1;
+int LimitSort_model = 1;
+int CateSort_model = 1;
 
 void reset() {
 	IsSelected = false;
@@ -116,7 +119,7 @@ int main(void) {
 
 		// mass
 		if (load <= CAPACITY/2.00) GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x008000FF); // color green
-		else if (load > CAPACITY / 2.00 && load <= CAPACITY) GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0xFFFF00FF); // color yellow
+		else if (load > CAPACITY / 2.00 && load <= CAPACITY) GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0xB8860BFF); // color yellow
 		else GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0xFF0000FF); // color red
 
 		GuiLabel((Rectangle) { 36, 76, 220, 24 }, TextFormat("Load : %.2f", load)); // load info
@@ -204,17 +207,17 @@ int main(void) {
 		GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0x686868FF); // color black
 
 		// btnB(add goods)
-		if (!model) {
+		if (!add_model) {
 			if (GuiButton((Rectangle) { 860, 73, 120, 62 }, "ADD")) {
 				reset();
-				model++;
+				add_model++;
 			}
 		}
 		else {
 			if (GuiButton((Rectangle) { 860, 73, 120, 62 }, "ENSURE")) {
 				insert(head, Id_Text, Mass_Text, Limit_Text, active);
 				reset();
-				model--;
+				add_model--;
 			}
 		}
 		// btnC(del goods)
@@ -227,19 +230,55 @@ int main(void) {
 			modify(head, selected, Id_Text, Mass_Text, Limit_Text, active);
 		}
 		// btnF(sort by m)
-		if (GuiButton((Rectangle) { 1048, 73, 228, 64 }, "SORT BY M")) {
-			
-			reset();
+		if (MassSort_model) {
+			if (GuiButton((Rectangle) { 1048, 73, 228, 64 }, "INC BY M")) {
+				head->next = MergeSort(head->next, increasing, mass);
+				reset();
+				printf("sort(increase by mass) successfully\n");
+				MassSort_model--;
+			}
+		}
+		else {
+			if (GuiButton((Rectangle) { 1048, 73, 228, 64 }, "DEC BY M")) {
+				head->next = MergeSort(head->next, declining, mass);
+				reset();
+				printf("sort(decline by mass) successfully\n");
+				MassSort_model++;
+			}
 		}
 		// btnG(sort by limit) 
-		if (GuiButton((Rectangle) { 1048, 153, 228, 62 }, "SORT BY LIMIT")) {
-		
-			reset();
+		if (LimitSort_model) {
+			if (GuiButton((Rectangle) { 1048, 153, 228, 62 }, "INC BY LIMIT")) {
+				head->next = MergeSort(head->next, increasing, limit);
+				reset();
+				printf("sort(increase by limit) successfully\n");
+				LimitSort_model--;
+			}
 		}
-		// btnG(sort by calss)
-		if (GuiButton((Rectangle) { 1048, 233, 228, 62 }, "SORT BY CLALS")) {
-		
-			reset();
+		else {
+			if (GuiButton((Rectangle) { 1048, 153, 228, 62 }, "DEC BY LIMIT")) {
+				head->next = MergeSort(head->next, declining, limit);
+				reset();
+				printf("sort(decline by limit) successfully\n");
+				LimitSort_model++;
+			}
+		}
+		// btnG(sort by category)
+		if (CateSort_model) {
+			if (GuiButton((Rectangle) { 1048, 233, 228, 62 }, "INC BY CATE")) {
+				head->next = MergeSort(head->next, increasing, cate);
+				reset();
+				printf("sort(increase by category successfully\n");
+				CateSort_model--;
+			}
+		}
+		else {
+			if (GuiButton((Rectangle) { 1048, 233, 228, 62 }, "DEC BY CATE")) {
+				head->next = MergeSort(head->next, declining, cate);
+				reset();
+				printf("sort(decline by category successfully\n");
+				CateSort_model++;
+			}
 		}
 
 		EndDrawing();
@@ -248,5 +287,6 @@ int main(void) {
 	UnloadTexture(background);
 	UnloadImage(image);
 	CloseWindow();
+	free(head);
 	return 0;
 }
