@@ -2,7 +2,7 @@
 #include "raygui.h"
 #include <stdio.h>
 #include <string.h>
-#include "btn func.h"
+#include "list func.h"
 
 #define ITEM_H 52
 #define GAP 8
@@ -25,12 +25,14 @@ int LetterCount = 0;
 int active = -1; // category part
 
 /* scroll */
+Vector2  scroll = { 0 };
+Rectangle view = { 0 };
 int selected = -1;
 bool IsSelected = false;
 bool IsChanged = false;
 
 /* mode */
-int add_model = 0; // add_model
+int add_model = 0; 
 int MassSort_model = 1;
 int LimitSort_model = 1;
 int CateSort_model = 1;
@@ -47,7 +49,7 @@ void reset() {
 int main(void) {
 
 	node* head = InitList();
-	BuildNodes(head, 5);
+	BuildNodes(head, 10);
 
 	Image image = LoadImage(".\\assets\\origin.png");
 	InitWindow(image.width, image.height, "test");
@@ -175,8 +177,6 @@ int main(void) {
 		GuiToggleGroup((Rectangle) { 540, 250, 97, 42 }, "fraglie;normal;prec", &active); // category part
 
 		/* scroll window */
-		Vector2  scroll = { 0 };
-		Rectangle view = { 0 };
 		GuiScrollPanel((Rectangle){ 1026, 308, 272, 476 }, 
 			"Goods' list", 
 			(Rectangle){0, 0, 250, (len+1)* (ITEM_H + GAP)}, 

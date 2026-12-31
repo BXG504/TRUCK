@@ -192,6 +192,15 @@ void del(node* head, int idx) {
 	printf("delete successfully\n");
 }
 
+/* clear */
+void clear(node* head) {
+	if (!head) { printf("ERROR : invalid headnode when delete\n"); return; }
+	node* curr = head->next;
+	while (curr) {
+
+	}
+}
+
 /* sort 
 
 mergesort,opt order and attribute */

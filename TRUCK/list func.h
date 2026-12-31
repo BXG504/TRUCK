@@ -1,6 +1,6 @@
 #pragma once
-#ifndef BRN_FUNC_H
-#define BTN_FUNC_H
+#ifndef LIST_FUNC_H
+#define LIST_FUNC_H
 
 #define MAX_INPUT_CHARS 16
 

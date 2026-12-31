@@ -155,12 +155,12 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="btn func.c" />
+    <ClCompile Include="list func.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="raygui.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="btn func.h" />
+    <ClInclude Include="list func.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
