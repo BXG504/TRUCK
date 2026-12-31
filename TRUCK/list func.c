@@ -59,9 +59,9 @@ void BuildNodes(node* head, int times) { // use to debug
 	node* curr = head;
 	for (int i = 0;i < times;i++) {
 		node* new = (node*)malloc(sizeof(node));
-		strcpy_s(new->id, (unsigned)sizeof(new->id), "defult");
-		new->m = 75.00;
-		new->limit = 105.00;
+		strcpy_s(new->id, (unsigned)sizeof(new->id), "untitled");
+		new->m = 0.00;
+		new->limit = 120.00;
 		new->cate = normal;
 		new->next = NULL;
 		curr->next = new;

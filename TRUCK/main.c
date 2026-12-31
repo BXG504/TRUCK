@@ -49,7 +49,7 @@ void reset() {
 int main(void) {
 
 	node* head = InitList();
-	BuildNodes(head, 10);
+	BuildNodes(head, 3);
 
 	Image image = LoadImage(".\\assets\\origin.png");
 	InitWindow(image.width, image.height, "test");
